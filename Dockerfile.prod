@@ -7,6 +7,7 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends openssl && r
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY prisma ./prisma
+COPY patches ./patches
 # generate the client at build time so the image works even if the start command skips it
 RUN pnpm i --prod --frozen-lockfile && pnpm exec prisma generate
 COPY dist ./dist

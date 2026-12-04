@@ -15,6 +15,7 @@ WORKDIR /usr/src/app
 
 # Copy and install dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches ./patches
 RUN corepack enable && pnpm install --frozen-lockfile
 
 # Copy the rest of the application files
