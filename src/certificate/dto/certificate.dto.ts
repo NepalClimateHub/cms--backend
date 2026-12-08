@@ -141,7 +141,7 @@ export class CertificateSearchInput extends PaginationParamsDto {
 }
 
 export class PublicCertificateDetailsDto {
-  @ApiProperty({ example: "NCH-CERT-2026-000184" })
+  @ApiProperty({ example: "NCH-2026-0184" })
   certificateNumber: string;
 
   @ApiProperty({ example: "Bibek Pant" })
@@ -209,7 +209,7 @@ export class AdminCertificateResponseDto {
   @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
   id: string;
 
-  @ApiProperty({ example: "NCH-CERT-2026-000184" })
+  @ApiProperty({ example: "NCH-2026-0184" })
   certificateNumber: string;
 
   @ApiPropertyOptional({

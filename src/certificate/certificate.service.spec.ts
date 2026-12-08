@@ -210,7 +210,7 @@ describe('CertificateService', () => {
 
       const mockCert = {
         id: 'cert-uuid-1',
-        certificateNumber: 'NCH-2026-10-000001',
+        certificateNumber: 'NCH-2026-0001',
         verificationTokenHash: 'mock-hash-64-chars',
         certificateType: 'VOLUNTEER',
         role: 'Volunteer',
@@ -236,7 +236,15 @@ describe('CertificateService', () => {
         dateEnded: '2026-07-09',
       });
 
-      expect(result.certificateNumber).toMatch(/^NCH-\d{4}-\d{2}-\d{6}$/);
+      expect(result.certificateNumber).toMatch(/^NCH-\d{4}-\d{4,}$/);
+      // count() resolves 0, so the first certificate is #0001 of the issue year
+      expect(prismaMock.certificate.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            certificateNumber: `NCH-${new Date().getFullYear()}-0001`,
+          }),
+        }),
+      );
       expect(result.verificationCode).toBeDefined();
       expect(result.verificationCode).toMatch(/^[A-Z0-9]{16}$/);
 

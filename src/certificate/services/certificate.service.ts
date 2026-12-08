@@ -248,12 +248,12 @@ export class CertificateService {
     const rawToken = this.generateVerificationToken();
     const tokenHash = this.sha256(rawToken);
 
-    // 2. Generate unique Certificate Number in format NCH-YEAR-MM-CertificateNo
+    // 2. Generate unique Certificate Number in format NCH-YYYY-XXXX
+    //    (YYYY = issue year, XXXX = running certificate count, per the certificate design)
     const issueDate = dto.issuedAt ? new Date(dto.issuedAt) : new Date();
     const currentYear = issueDate.getFullYear();
-    const currentMonth = String(issueDate.getMonth() + 1).padStart(2, "0");
     const certCount = await this.prisma.certificate.count();
-    const certNumber = `NCH-${currentYear}-${currentMonth}-${String(certCount + 1).padStart(6, "0")}`;
+    const certNumber = `NCH-${currentYear}-${String(certCount + 1).padStart(4, "0")}`;
 
     // 3. Find or create Volunteer
     let volunteerId = dto.volunteerId;
