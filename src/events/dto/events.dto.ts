@@ -110,6 +110,7 @@ export class CreateEventDto {
 
   @ApiPropertyOptional({
     description: "date",
+    type: String,
     required: false,
     nullable: true,
   })
@@ -302,6 +303,7 @@ export class UpdateEventDto {
 
   @ApiPropertyOptional({
     description: "date",
+    type: String,
     required: false,
     nullable: true,
   })
