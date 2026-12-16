@@ -12,6 +12,7 @@ export enum EmailType {
   PASSWORD_RESET_SUCCESS = "PASSWORD_RESET_SUCCESS",
   ORGANIZATION_VERIFIED = "ORGANIZATION_VERIFIED",
   CERTIFICATE_VERIFICATION = "CERTIFICATE_VERIFICATION",
+  CLIMATE_PORTFOLIO_REVIEW = "CLIMATE_PORTFOLIO_REVIEW",
   DB_BACKUP = "DB_BACKUP",
 }
 
@@ -114,6 +115,8 @@ class EmailService {
         "Your organization is verified - Nepal Climate Hub",
       [EmailType.CERTIFICATE_VERIFICATION]:
         "Your Nepal Climate Hub Certificate Verification Code",
+      [EmailType.CLIMATE_PORTFOLIO_REVIEW]:
+        "Climate Portfolio review update - Nepal Climate Hub",
       [EmailType.DB_BACKUP]: "Database Backup - Nepal Climate Hub",
     };
 
@@ -129,6 +132,7 @@ class EmailService {
       [EmailType.PASSWORD_RESET_SUCCESS]: "password-reset-success",
       [EmailType.ORGANIZATION_VERIFIED]: "organization-verified",
       [EmailType.CERTIFICATE_VERIFICATION]: "certificate-verification",
+      [EmailType.CLIMATE_PORTFOLIO_REVIEW]: "climate-portfolio-review",
       [EmailType.DB_BACKUP]: "db-backup",
     };
 
@@ -202,6 +206,15 @@ class EmailService {
           certificateNumber: metadata.certificateNumber,
           verificationCode: metadata.verificationCode,
           verifyLink: `${baseData.frontendBaseUrl || baseData.siteUrl}/verify?code=${metadata.verificationCode}`,
+        };
+
+      case EmailType.CLIMATE_PORTFOLIO_REVIEW:
+        return {
+          ...baseData,
+          portfolioLabel: metadata.portfolioLabel,
+          reviewDecision: metadata.reviewDecision,
+          reviewMessage: metadata.reviewMessage,
+          portfolioLink: `${baseData.frontendBaseUrl}/dashboard/portfolio`,
         };
 
       case EmailType.DB_BACKUP:

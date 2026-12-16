@@ -1,15 +1,39 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
+import { Type } from "class-transformer";
 import {
   IsBoolean,
   IsEnum,
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
+  ValidateNested,
 } from "class-validator";
 import { ROLE } from "../../auth/constants/role.constant";
+import { AddressInput } from "../../shared/dtos/address.dto";
 
 export class UpdateUserInput {
+  @ApiPropertyOptional({
+    description: "Public username used in /people/:username",
+  })
+  @IsOptional()
+  @IsString()
+  @Length(3, 50)
+  @Matches(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/, {
+    message: "username must use lowercase letters, numbers, hyphens, or underscores",
+  })
+  username?: string;
+
+  @ApiPropertyOptional({
+    type: AddressInput,
+    description: "Shared profile location used by the public portfolio",
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AddressInput)
+  address?: AddressInput;
+
   @ApiPropertyOptional()
   @IsOptional()
   @MaxLength(100)

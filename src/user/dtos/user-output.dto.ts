@@ -2,11 +2,21 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Expose, Type } from "class-transformer";
 import { ROLE } from "../../auth/constants/role.constant";
 import { OrganizationProfileOutputDto } from "./organization-profile-output.dto";
+import { AddressResponse } from "../../shared/dtos/address.dto";
 
 export class UserOutput {
   @Expose()
   @ApiProperty()
   id: string;
+
+  @Expose()
+  @ApiPropertyOptional({ type: String, nullable: true })
+  username: string | null;
+
+  @ApiPropertyOptional({ type: AddressResponse, nullable: true })
+  @Expose()
+  @Type(() => AddressResponse)
+  address: AddressResponse | null;
 
   @Expose()
   @ApiProperty()
