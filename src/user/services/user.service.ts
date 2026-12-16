@@ -49,6 +49,14 @@ export class UserService {
       throw new BadRequestException("Email is already registered");
     }
 
+    const username = input.username.trim().toLowerCase();
+    const existingUsername = await this.prismaService.user.findUnique({
+      where: { username },
+    });
+    if (existingUsername) {
+      throw new BadRequestException("Username is already taken");
+    }
+
     // Create organization and link it if user type is ORGANIZATION
     let organizationId: string | undefined = undefined;
     let registrationAddressId: string | undefined = undefined;
@@ -86,6 +94,7 @@ export class UserService {
     const user = await this.prismaService.user.create({
       data: {
         fullName: input.name,
+        username,
         email: input.email,
         password: await bcrypt.hash(input.password, 10),
         isEmailVerified: false,
@@ -303,10 +312,14 @@ export class UserService {
     preloadedOrg?: (Organizations & { address?: Address | null }) | null,
     includeVerificationMessages = false,
   ): Promise<UserOutput> {
-    const org =
+    const [org, profileAddress] = await Promise.all([
       preloadedOrg !== undefined
         ? preloadedOrg
-        : await this.resolveOrganizationForUser(user, includeVerificationMessages);
+        : this.resolveOrganizationForUser(user, includeVerificationMessages),
+      user.addressId
+        ? this.prismaService.address.findUnique({ where: { id: user.addressId } })
+        : null,
+    ]);
     // Plain object (not a class instance) so ClassSerializerInterceptor does not
     // drop `role` / nested `organization` when serializing GET /users/me.
     const verificationOrg = org as (Organizations & {
@@ -371,6 +384,16 @@ export class UserService {
 
     return {
       id: user.id,
+      username: user.username,
+      address: profileAddress
+        ? {
+            street: profileAddress.street ?? undefined,
+            country: profileAddress.country ?? undefined,
+            city: profileAddress.city ?? undefined,
+            state: profileAddress.state ?? undefined,
+            postcode: profileAddress.postcode ?? undefined,
+          }
+        : null,
       email: user.email,
       fullName: user.fullName,
       isEmailVerified: user.isEmailVerified,
@@ -684,13 +707,35 @@ export class UserService {
     }
 
     // Map name to fullName for Prisma; `role` maps to Prisma `userType`
-    const { name, role, ...rest } = input;
+    const { name, role, username, address, ...rest } = input;
     const updateData: Record<string, unknown> = { ...rest };
     if (name !== undefined) {
       updateData.fullName = name;
     }
     if (role !== undefined) {
       updateData.userType = role;
+    }
+    if (username !== undefined) {
+      const normalizedUsername = username.trim().toLowerCase();
+      const existingUsername = await this.prismaService.user.findFirst({
+        where: {
+          username: normalizedUsername,
+          id: { not: userId },
+        },
+        select: { id: true },
+      });
+      if (existingUsername) {
+        throw new BadRequestException("Username is already taken");
+      }
+      updateData.username = normalizedUsername;
+    }
+    if (address !== undefined) {
+      updateData.address = {
+        upsert: {
+          create: address,
+          update: address,
+        },
+      };
     }
 
     if (input.password) {

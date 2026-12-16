@@ -26,6 +26,8 @@ export class AddressInput {
     required: false,
     example: "5551234567",
   })
+  @IsOptional()
+  @IsString()
   city?: string;
 
   @ApiPropertyOptional({
@@ -69,6 +71,7 @@ export class AddressResponse {
     required: false,
     example: "5551234567",
   })
+  @Expose()
   city?: string;
 
   @ApiPropertyOptional({

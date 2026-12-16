@@ -11,6 +11,7 @@ datasource db {
 model User {
   id                              String         @id @default(cuid())
   fullName                        String
+  username                        String?        @unique @db.VarChar(50)
   email                           String         @unique @db.VarChar(254)
   password                        String
   isEmailVerified                 Boolean        @default(false)
@@ -26,7 +27,7 @@ model User {
   resetPasswordToken              String?
   resetPasswordExpires            DateTime?
   // Tokens issued before this instant are rejected (password change / log out everywhere).
-  sessionsRevokedAt               DateTime? @db.Timestamptz(6)
+  sessionsRevokedAt               DateTime?         @db.Timestamptz(6)
   accountVerificationToken        String?
   accountVerificationTokenExpires DateTime?
   createdAt                       DateTime       @default(now()) @db.Timestamptz(6)
@@ -45,10 +46,11 @@ model User {
   organizationId                  String?        @unique
   blogs                           Blog[]
   media                           Media[]
-  address                         Address?  @relation(fields: [addressId], references: [id])
-  gallery                         Gallery[] @relation("GalleryToUser")
-  tags                            Tags[]    @relation("TagsToUser")
-  organization                    Organizations? @relation("UserOrganizationLink", fields: [organizationId], references: [id], onDelete: SetNull)
+  address                         Address?          @relation(fields: [addressId], references: [id])
+  gallery                         Gallery[]         @relation("GalleryToUser")
+  tags                            Tags[]            @relation("TagsToUser")
+  organization                    Organizations?    @relation("UserOrganizationLink", fields: [organizationId], references: [id], onDelete: SetNull)
+  climatePortfolio                ClimatePortfolio?
   notifications                   Notification[]
 
   @@index([email])
@@ -90,17 +92,17 @@ model Organizations {
   verificationDocumentUrl    String?
   verificationDocumentId     String?
   verificationRequestRemarks String?
-  verificationRequestedAt    DateTime? @db.Timestamptz(6)
+  verificationRequestedAt    DateTime?                         @db.Timestamptz(6)
   /// Up to three files submitted by an organization for administrator review.
   verificationDocuments      Json?
   /// Feedback sent by an administrator when more information is needed.
   verificationAdminMessage   String?
-  verificationMessageSentAt  DateTime? @db.Timestamptz(6)
-  address             Address?  @relation(fields: [addressId], references: [id])
-  organizationGallery Gallery[] @relation("GalleryToOrganizations")
-  tags                Tags[]    @relation("OrganizationsToTags")
-  linkedAccountUser   User?   @relation("UserOrganizationLink")
-  verificationMessages OrganizationVerificationMessage[]
+  verificationMessageSentAt  DateTime?                         @db.Timestamptz(6)
+  address                    Address?                          @relation(fields: [addressId], references: [id])
+  organizationGallery        Gallery[]                         @relation("GalleryToOrganizations")
+  tags                       Tags[]                            @relation("OrganizationsToTags")
+  linkedAccountUser          User?                             @relation("UserOrganizationLink")
+  verificationMessages       OrganizationVerificationMessage[]
 }
 
 enum VerificationMessageSenderType {
@@ -177,7 +179,7 @@ model Opportunity {
   organizer           String        @map("organizer")
   isDraft             Boolean       @default(true)
   moderationStatus    ContentStatus @default(DRAFT)
-  status              EventStatus @default(OPEN)
+  status              EventStatus   @default(OPEN)
   reviewFeedback      String?
   websiteUrl          String?
   socials             Json?
@@ -225,9 +227,9 @@ model Blog {
   reviewFeedback  String?
   isTopRead       Boolean       @default(false)
   categoryId      String?
-  authorUser      User?      @relation(fields: [authorId], references: [id])
-  categoryData    Category?  @relation(fields: [categoryId], references: [id])
-  tags            Tags[]     @relation("BlogToTags")
+  authorUser      User?         @relation(fields: [authorId], references: [id])
+  categoryData    Category?     @relation(fields: [categoryId], references: [id])
+  tags            Tags[]        @relation("BlogToTags")
   media           Media[]
 }
 
@@ -976,6 +978,54 @@ model ClimateChampion {
   @@map("nch_climate_champions")
 }
 
+enum PortfolioVersion {
+  DEFAULT
+  PRO
+}
+
+enum PortfolioReviewStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  NEEDS_CLARIFICATION
+}
+
+model ClimatePortfolio {
+  id                         String                @id @default(cuid())
+  userId                     String                @unique
+  activeVersion              PortfolioVersion      @default(DEFAULT)
+  defaultDraft               Json?
+  defaultPublished           Json?
+  defaultStatus              PortfolioReviewStatus @default(DRAFT)
+  defaultReviewMessage       String?               @db.Text
+  defaultSubmittedAt         DateTime?             @db.Timestamptz(6)
+  defaultReviewedAt          DateTime?             @db.Timestamptz(6)
+  defaultReviewedById        String?
+  proDraft                   Json?
+  proPublished               Json?
+  proApplication             Json?
+  proApplicationStatus       PortfolioReviewStatus @default(DRAFT)
+  proApplicationMessage      String?               @db.Text
+  proApplicationSubmittedAt  DateTime?             @db.Timestamptz(6)
+  proApplicationReviewedAt   DateTime?             @db.Timestamptz(6)
+  proApplicationReviewedById String?
+  proStatus                  PortfolioReviewStatus @default(DRAFT)
+  proReviewMessage           String?               @db.Text
+  proSubmittedAt             DateTime?             @db.Timestamptz(6)
+  proReviewedAt              DateTime?             @db.Timestamptz(6)
+  proReviewedById            String?
+  createdAt                  DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt                  DateTime              @updatedAt
+  user                       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([activeVersion])
+  @@index([defaultStatus])
+  @@index([proApplicationStatus])
+  @@index([proStatus])
+  @@map("nch_climate_portfolios")
+}
+
 model Minutes {
   id             String    @id @default(cuid())
   title          String
@@ -1047,7 +1097,6 @@ model VacancyApplication {
   @@index([vacancyId])
   @@map("nch_vacancy_applications")
 }
-
 model Volunteer {
   id                String        @id @default(uuid()) @db.Uuid
   fullName          String        @map("full_name") @db.VarChar(200)

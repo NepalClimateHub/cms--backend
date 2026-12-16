@@ -30,6 +30,7 @@ import { TestimonialModule } from "./testimonial/testimonial.module";
 import { VacancyModule } from "./vacancy/vacancy.module";
 import { ContentStatusModule } from "./content-status/content-status.module";
 import { CertificateModule } from "./certificate/certificate.module";
+import { ClimatePortfolioModule } from "./climate-portfolio/climate-portfolio.module";
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { CertificateModule } from "./certificate/certificate.module";
     VacancyModule,
     ContentStatusModule,
     CertificateModule,
+    ClimatePortfolioModule,
   ],
   controllers: [AppController],
   providers: [AppService],

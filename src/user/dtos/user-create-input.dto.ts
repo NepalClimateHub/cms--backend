@@ -1,7 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   ArrayNotEmpty,
-  IsAlphanumeric,
   IsArray,
   IsBoolean,
   IsEmail,
@@ -10,6 +9,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
 } from "class-validator";
 
@@ -24,8 +24,10 @@ export class CreateUserInput {
 
   @ApiProperty()
   @IsNotEmpty()
-  @Length(6, 100)
-  @IsAlphanumeric()
+  @Length(3, 50)
+  @Matches(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/, {
+    message: "username must use lowercase letters, numbers, hyphens, or underscores",
+  })
   username: string;
 
   @ApiProperty()

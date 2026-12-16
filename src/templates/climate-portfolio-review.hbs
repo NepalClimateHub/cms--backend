@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Climate Portfolio review update</title>
+  </head>
+  <body style="margin:0;background:#f4f7f5;font-family:Arial,sans-serif;color:#17352b">
+    <div style="max-width:640px;margin:32px auto;background:#ffffff;border-radius:12px;padding:32px">
+      <h1 style="font-size:24px;margin:0 0 20px">Climate Portfolio review update</h1>
+      <p>Hello {{fullName}},</p>
+      <p>Your <strong>{{portfolioLabel}}</strong> review is now <strong>{{reviewDecision}}</strong>.</p>
+      {{#if reviewMessage}}
+        <div style="margin:20px 0;padding:16px;background:#f0f5f2;border-left:4px solid #2f7558">
+          {{reviewMessage}}
+        </div>
+      {{/if}}
+      <p><a href="{{portfolioLink}}" style="color:#236546">Open your Climate Portfolio</a></p>
+      <p style="margin-top:28px">Nepal Climate Hub</p>
+    </div>
+  </body>
+</html>

@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
 } from "class-validator";
 
@@ -19,8 +20,11 @@ export class RegisterInput {
   name: string;
 
   @ApiProperty()
-  @MaxLength(200)
+  @Length(3, 50)
   @IsString()
+  @Matches(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/, {
+    message: "username must use lowercase letters, numbers, hyphens, or underscores",
+  })
   username: string;
 
   @ApiProperty()
