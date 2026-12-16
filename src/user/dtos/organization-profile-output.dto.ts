@@ -12,7 +12,7 @@ export class VerificationMessageOutputDto {
   senderType: "ORGANIZATION" | "ADMIN";
 
   @Expose()
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   senderUserId?: string | null;
 
   @Expose()
@@ -63,7 +63,15 @@ export class OrganizationProfileOutputDto {
   verificationDocumentId: string | null;
 
   @Expose()
-  @ApiPropertyOptional({ type: [Object], nullable: true })
+  @ApiPropertyOptional({
+    type: "array",
+    nullable: true,
+    items: {
+      type: "object",
+      properties: { id: { type: "string" }, url: { type: "string" } },
+      required: ["id", "url"],
+    },
+  })
   verificationDocuments: Array<{ id: string; url: string }> | null;
 
   @Expose()

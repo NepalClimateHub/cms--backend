@@ -69,7 +69,12 @@ export class UpdateMyOrganizationInput {
 
   @ApiPropertyOptional({
     description: "One to three supporting verification files, each with id and url",
-    type: [Object],
+    type: "array",
+    items: {
+      type: "object",
+      properties: { id: { type: "string" }, url: { type: "string" } },
+      required: ["id", "url"],
+    },
     maxItems: 3,
   })
   @IsOptional()
