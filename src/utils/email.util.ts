@@ -214,7 +214,7 @@ class EmailService {
           portfolioLabel: metadata.portfolioLabel,
           reviewDecision: metadata.reviewDecision,
           reviewMessage: metadata.reviewMessage,
-          portfolioLink: `${baseData.frontendBaseUrl}/dashboard/portfolio`,
+          portfolioLink: `${baseData.frontendBaseUrl}/climate-portfolio`,
         };
 
       case EmailType.DB_BACKUP:
